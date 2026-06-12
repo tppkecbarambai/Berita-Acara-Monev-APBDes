@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Berita Acara Monev APBDesa</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap');
+    
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+    
+    .merriweather {
+        font-family: 'Merriweather', serif;
+    }
+    
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        .print-area {
+            box-shadow: none !important;
+            border: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        body {
+            background: white !important;
+        }
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+    }
+    
+    .form-section {
+        transition: all 0.3s ease;
+    }
+    
+    .form-section:hover {
+        transform: translateY(-2px);
+    }
+    
+    .btn-gradient {
+        background: linear-gradient(135deg, #0ea5e9 0%, #1e40af 100%);
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+        background: linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px -5px rgba(14, 165, 233, 0.4);
+    }
+    
+    input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #0ea5e9 !important;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+    
+    .table-row-hover:hover {
+        background-color: #f8fafc;
+    }
+    
+    .fade-in {
+        animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .ba-content {
+        line-height: 1.8;
+    }
+    
+    .ttd-area {
+        page-break-inside: avoid;
+    }
+    
+    .kop-surat {
+        border-bottom: 3px double #000;
+    }
+</style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <!-- Header -->
+    <div class="no-print bg-white shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900">Generator BA Monev APBDesa</h1>
+                    <p class="text-slate-600 mt-1">Buat Berita Acara Monitoring & Evaluasi APBDesa dengan mudah dan cepat</p>
+                </div>
+                <div class="hidden md:block">
+                    <svg class="w-14 h-14 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Petunjuk Penggunaan -->
+        <div class="no-print bg-blue-50 border-l-4 border-blue-500 p-5 rounded-lg mb-8">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-6 w-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-lg font-semibold text-blue-900 mb-2">Petunjuk Penggunaan</h3>
+                    <ol class="list-decimal list-inside text-sm text-blue-800 space-y-1">
+                        <li>Isi semua data yang diperlukan pada form di bawah ini</li>
+                        <li>Tambahkan tim yang hadir dan kegiatan monev dengan klik tombol "Tambah"</li>
+                        <li>Klik "Generate Berita Acara" untuk melihat hasil dokumen</li>
+                        <li>Periksa kembali data, lalu klik "Cetak PDF" untuk menyimpan atau mencetak</li>
+                        <li>Gunakan mode landscape jika tabel terlalu lebar saat cetak</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Input -->
+        <div id="formContainer" class="no-print space-y-6">
+            <!-- Data Umum -->
+            <div class="form-section bg-white rounded-xl shadow-md p-6 border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center">
+                    <span class="bg-blue-600 text-white rounded-lg w-8 h-8 flex items-center justify-center mr-3 text-sm">1</span>
+                    Data Umum Kegiatan Monev
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Hari/Tanggal Monev</label>
+                        <input type="date" id="tanggalMonev" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Tempat Monev</label>
+                        <input type="text" id="tempatMonev" placeholder="Balai Desa / Lokasi Kegiatan" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Tahun Anggaran</label>
+                        <input type="number" id="tahunAnggaran" placeholder="2024" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Maksud / Tujuan Kegiatan</label>
+                    <textarea id="maksudTujuan" rows="3" placeholder="Contoh: Melakukan monitoring dan evaluasi pelaksanaan APBDesa Tahun Anggaran 2024 untuk memastikan kesesuaian antara perencanaan dan realisasi..." class="w-full px-4 py-2.5 border border-slate-300 rounded-lg"></textarea>
+                </div>
+            </div>
+
+            <!-- Data Desa -->
+            <div class="form-section bg-white rounded-xl shadow-md p-6 border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center">
+                    <span class="bg-blue-600 text-white rounded-lg w-8 h-8 flex items-center justify-center mr-3 text-sm">2</span>
+                    Identitas Desa
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Nama Desa</label>
+                        <input type="text" id="namaDesa" placeholder="Desa Maju Jaya" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Kecamatan</label>
+                        <input type="text" id="kecamatan" placeholder="Kecamatan Sejahtera" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Kabupaten</label>
+                        <input type="text" id="kabupaten" placeholder="Kabupaten Makmur" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tim Yang Hadir -->
+            <div class="form-section bg-white rounded-xl shadow-md p-6 border border-slate-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center">
+                        <span class="bg-blue-600 text-white rounded-lg w-8 h-8 flex items-center justify-center mr-3 text-sm">3</span>
+                        Tim Monitoring Yang Hadir
+                    </h2>
+                    <button onclick="tambahTim()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                        + Tambah Anggota
+                    </button>
+                </div>
+                <div id="timContainer" class="space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 tim-row">
+                        <input type="text" placeholder="Nama Lengkap" class="tim-nama px-4 py-2.5 border border-slate-300 rounded-lg">
+                        <input type="text" placeholder="Jabatan / Instansi" class="tim-jabatan px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Hasil Monev -->
+            <div class="form-section bg-white rounded-xl shadow-md p-6 border border-slate-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center">
+                        <span class="bg-blue-600 text-white rounded-lg w-8 h-8 flex items-center justify-center mr-3 text-sm">4</span>
+                        Hasil Monitoring & Evaluasi Per Kegiatan
+                    </h2>
+                    <button onclick="tambahKegiatan()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                        + Tambah Kegiatan
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-100">
+                            <tr>
+                                <th class="px-3 py-3 text-left font-semibold text-slate-700 border-slate-300">No</th>
+                                <th class="px-3 py-3 text-left font-semibold text-slate-700 border border-slate-300">Nama Kegiatan</th>
+                                <th class="px-3 py-3 text-left font-semibold text-slate-700 border border-slate-300">Kondisi Fisik (%)</th>
+                                <th class="px-3 py-3 text-left font-semibold text-slate-700 border border-slate-300">Realisasi Keuangan</th>
+                                <th class="px-3 py-3 text-left font-semibold text-slate-700 border border-slate-300">Permasalahan</th>
+                                <th class="px-3 py-3 text-left font-semibold text-slate-700 border border-slate-300">Tindak Lanjut</th>
+                                <th class="px-3 py-3 text-center font-semibold text-slate-700 border border-slate-300">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kegiatanContainer">
+                            <tr class="kegiatan-row table-row-hover">
+                                <td class="px-3 py-2 border border-slate-300 text-center">1</td>
+                                <td class="px-3 py-2 border border-slate-300"><input type="text" placeholder="Pembangunan Jalan Desa" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-nama"></td>
+                                <td class="px-3 py-2 border border-slate-300"><input type="text" placeholder="85%" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-fisik"></td>
+                                <td class="px-3 py-2 border border-slate-300"><input type="text" placeholder="Rp 150.000.000" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-keuangan"></td>
+                                <td class="px-3 py-2 border border-slate-300"><textarea placeholder="Cuaca hujan menghambat" rows="2" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-masalah"></textarea></td>
+                                <td class="px-3 py-2 border border-slate-300"><textarea placeholder="Dipercepat bulan depan" rows="2" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-tindaklanjut"></textarea></td>
+                                <td class="px-3 py-2 border border-slate-300 text-center">
+                                    <button onclick="hapusKegiatan(this)" class="text-red-600 hover:text-red-800 font-medium">Hapus</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Kesimpulan & Rekomendasi -->
+            <div class="form-section bg-white rounded-xl shadow-md p-6 border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center">
+                    <span class="bg-blue-600 text-white rounded-lg w-8 h-8 flex items-center justify-center mr-3 text-sm">5</span>
+                    Kesimpulan & Rekomendasi
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Kesimpulan</label>
+                        <textarea id="kesimpulan" rows="4" placeholder="Berdasarkan hasil monitoring dan evaluasi..." class="w-full px-4 py-2.5 border border-slate-300 rounded-lg"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Rekomendasi</label>
+                        <textarea id="rekomendasi" rows="4" placeholder="Adapun rekomendasi yang dapat disampaikan..." class="w-full px-4 py-2.5 border border-slate-300 rounded-lg"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Penandatangan -->
+            <div class="form-section bg-white rounded-xl shadow-md p-6 border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center">
+                    <span class="bg-blue-600 text-white rounded-lg w-8 h-8 flex items-center justify-center mr-3 text-sm">6</span>
+                    Data Penandatanganan
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Tanggal Penandatanganan</label>
+                        <input type="date" id="tglTtd" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Tempat Penandatanganan</label>
+                        <input type="text" id="tempatTtd" placeholder="Kantor Desa Maju Jaya" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Nama Kepala Desa</label>
+                        <input type="text" id="namaKades" placeholder="Budi Santoso" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Nama Ketua BPD</label>
+                        <input type="text" id="namaBpd" placeholder="Siti Aminah" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Nama Camat / Perwakilan</label>
+                        <input type="text" id="namaCamat" placeholder="Drs. Ahmad Wijaya" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Jabatan Camat/Perwakilan</label>
+                        <input type="text" id="jabatanCamat" placeholder="Camat / Kasi PMD" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Generate -->
+            <div class="flex justify-center gap-4 pb-8">
+                <button onclick="generateBA()" class="btn-gradient text-white px-8 py-3.5 rounded-lg font-semibold text-lg shadow-lg">
+                    Generate Berita Acara
+                </button>
+            </div>
+        </div>
+
+        <!-- Hasil Berita Acara -->
+        <div id="hasilContainer" class="hidden">
+            <div class="no-print flex justify-between items-center mb-6 bg-white p-4 rounded-lg shadow">
+                <h2 class="text-2xl font-bold text-slate-900">Hasil Berita Acara</h2>
+                <div class="flex gap-3">
+                    <button onclick="editForm()" class="bg-slate-600 hover:bg-slate-700 text-white px-5 py-2.5 rounded-lg font-medium transition-all">
+                        ← Edit Data
+                    </button>
+                    <button onclick="cetakPDF()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg font-medium transition-all">
+                        Cetak PDF
+                    </button>
+                    <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition-all">
+                        Print Browser
+                    </button>
+                </div>
+            </div>
+
+            <div id="printArea" class="print-area bg-white rounded-xl shadow-xl p-8 md:p-12 border border-slate-200">
+                <!-- Kop Surat -->
+                <div class="kop-surat text-center pb-4 mb-6">
+                    <div class="flex items-center justify-center gap-6 mb-3">
+                        <div class="w-20 h-20 border-2 border-slate-800 rounded-full flex items-center justify-center">
+                            <span class="text-xs font-bold">LOGO</span>
+                        </div>
+                        <div>
+                            <h1 class="text-lg font-bold uppercase merriweather">Pemerintah Kabupaten <span id="outKabupaten"></span></h1>
+                            <h1 class="text-lg font-bold uppercase merriweather">Kecamatan <span id="outKecamatan"></span></h1>
+                            <h1 class="text-2xl font-bold uppercase merriweather">Desa <span id="outDesa"></span></h1>
+                            <p class="text-xs mt-1">Alamat: ________________________________________________</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Judul -->
+                <div class="text-center mb-8">
+                    <h2 class="text-xl font-bold uppercase merriweather underline">Berita Acara</h2>
+                    <h3 class="text-lg font-bold uppercase merriweather mt-1">Monitoring dan Evaluasi APBDesa</h3>
+                    <p class="text-base mt-1">Tahun Anggaran <span id="outTahunAnggaran"></span></p>
+                </div>
+
+                <!-- Isi -->
+                <div class="ba-content text-base text-justify space-y-4">
+                    <p class="indent-8">
+                        Pada hari ini <span id="outHari"></span> tanggal <span id="outTanggal"></span> bertempat di <span id="outTempatMonev"></span>, 
+                        telah dilaksanakan kegiatan Monitoring dan Evaluasi terhadap pelaksanaan APBDesa Tahun Anggaran <span id="outTahunAnggaran2"></span> 
+                        dengan maksud dan tujuan <span id="outMaksudTujuan"></span>.
+                    </p>
+
+                    <p class="indent-8">Adapun tim monitoring dan evaluasi yang hadir dalam kegiatan tersebut adalah sebagai berikut:</p>
+                    
+                    <div class="ml-8">
+                        <table class="w-full text-base">
+                            <tbody id="outTimMonev"></tbody>
+                        </table>
+                    </div>
+
+                    <p class="indent-8 mt-6">Dari hasil monitoring dan evaluasi yang telah dilaksanakan, diperoleh hasil sebagai berikut:</p>
+
+                    <div class="overflow-x-auto my-4">
+                        <table class="w-full text-sm border-collapse border border-black">
+                            <thead>
+                                <tr class="bg-slate-100">
+                                    <th class="border border-black px-2 py-2 w-8">No</th>
+                                    <th class="border border-black px-2 py-2">Nama Kegiatan</th>
+                                    <th class="border border-black px-2 py-2 w-24">Kondisi Fisik</th>
+                                    <th class="border border-black px-2 py-2 w-32">Realisasi Keuangan</th>
+                                    <th class="border border-black px-2 py-2">Permasalahan</th>
+                                    <th class="border border-black px-2 py-2">Tindak Lanjut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="outTabelKegiatan"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-6">
+                        <p class="font-bold">Kesimpulan:</p>
+                        <p class="indent-8 text-justify" id="outKesimpulan"></p>
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="font-bold">Rekomendasi:</p>
+                        <p class="indent-8 text-justify" id="outRekomendasi"></p>
+                    </div>
+
+                    <p class="indent-8 mt-6">
+                        Demikian Berita Acara ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.
+                    </p>
+                </div>
+
+                <!-- Tanda Tangan -->
+                <div class="ttd-area mt-16">
+                    <div class="text-right mb-8">
+                        <p><span id="outTempatTtd"></span>, <span id="outTglTtd"></span></p>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-8 text-center text-base">
+                        <div>
+                            <p class="font-bold">Mengetahui,</p>
+                            <p class="mb-20"><span id="outJabatanCamat"></span></p>
+                            <p class="font-bold underline"><span id="outNamaCamat"></span></p>
+                            <p>NIP. ___________________</p>
+                        </div>
+                        <div>
+                            <p class="font-bold mb-20">Ketua BPD</p>
+                            <p class="font-bold underline"><span id="outNamaBpd"></span></p>
+                        </div>
+                        <div>
+                            <p class="font-bold mb-20">Kepala Desa</p>
+                            <p class="font-bold underline"><span id="outNamaKades"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let kegiatanCounter = 1;
+
+    function tambahTim() {
+        const container = document.getElementById('timContainer');
+        const div = document.createElement('div');
+        div.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 tim-row relative';
+        div.innerHTML = `
+            <input type="text" placeholder="Nama Lengkap" class="tim-nama px-4 py-2.5 border border-slate-300 rounded-lg">
+            <div class="flex gap-2">
+                <input type="text" placeholder="Jabatan / Instansi" class="tim-jabatan flex-1 px-4 py-2.5 border border-slate-300 rounded-lg">
+                <button onclick="hapusTim(this)" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2.5 rounded-lg transition-all">✕</button>
+            </div>
+        `;
+        container.appendChild(div);
+    }
+
+    function hapusTim(btn) {
+        btn.closest('.tim-row').remove();
+    }
+
+    function tambahKegiatan() {
+        kegiatanCounter++;
+        const tbody = document.getElementById('kegiatanContainer');
+        const tr = document.createElement('tr');
+        tr.className = 'kegiatan-row table-row-hover';
+        tr.innerHTML = `
+            <td class="px-3 py-2 border border-slate-300 text-center">${kegiatanCounter}</td>
+            <td class="px-3 py-2 border border-slate-300"><input type="text" placeholder="Nama Kegiatan" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-nama"></td>
+            <td class="px-3 py-2 border border-slate-300"><input type="text" placeholder="85%" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-fisik"></td>
+            <td class="px-3 py-2 border border-slate-300"><input type="text" placeholder="Rp 150.000.000" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-keuangan"></td>
+            <td class="px-3 py-2 border border-slate-300"><textarea placeholder="Permasalahan" rows="2" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-masalah"></textarea></td>
+            <td class="px-3 py-2 border border-slate-300"><textarea placeholder="Tindak Lanjut" rows="2" class="w-full px-2 py-1.5 border border-slate-300 rounded kegiatan-tindaklanjut"></textarea></td>
+            <td class="px-3 py-2 border border-slate-300 text-center">
+                <button onclick="hapusKegiatan(this)" class="text-red-600 hover:text-red-800 font-medium">Hapus</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        updateNomorKegiatan();
+    }
+
+    function hapusKegiatan(btn) {
+        if (document.querySelectorAll('.kegiatan-row').length > 1) {
+            btn.closest('tr').remove();
+            updateNomorKegiatan();
+        } else {
+            alert('Minimal harus ada 1 kegiatan');
+        }
+    }
+
+    function updateNomorKegiatan() {
+        const rows = document.querySelectorAll('.kegiatan-row');
+        rows.forEach((row, index) => {
+            row.cells[0].textContent = index + 1;
+        });
+        kegiatanCounter = rows.length;
+    }
+
+    function formatTanggal(dateString) {
+        if (!dateString) return '_____________';
+        const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const date = new Date(dateString);
+        const namaHari = hari[date.getDay()];
+        const tgl = date.getDate();
+        const namaBulan = bulan[date.getMonth()];
+        const tahun = date.getFullYear();
+        return { hari: namaHari, tanggal: `${tgl} ${namaBulan} ${tahun}`, tanggalSaja: `${tgl} ${namaBulan} ${tahun}` };
+    }
+
+    function generateBA() {
+        // Validasi
+        if (!document.getElementById('namaDesa').value || !document.getElementById('tanggalMonev').value) {
+            alert('Mohon lengkapi minimal Nama Desa dan Tanggal Monev');
+            return;
+        }
+
+        // Data Umum
+        const tglMonev = formatTanggal(document.getElementById('tanggalMonev').value);
+        document.getElementById('outHari').textContent = tglMonev.hari;
+        document.getElementById('outTanggal').textContent = tglMonev.tanggal;
+        document.getElementById('outTempatMonev').textContent = document.getElementById('tempatMonev').value || '_____________';
+        
+        const tglTtd = formatTanggal(document.getElementById('tglTtd').value);
+        document.getElementById('outTglTtd').textContent = tglTtd.tanggalSaja;
+        document.getElementById('outTempatTtd').textContent = document.getElementById('tempatTtd').value || '_____________';
+
+        // Identitas Desa
+        const namaDesa = document.getElementById('namaDesa').value || '_____________';
+        const kecamatan = document.getElementById('kecamatan').value || '_____________';
+        const kabupaten = document.getElementById('kabupaten').value || '_____________';
+        const tahunAnggaran = document.getElementById('tahunAnggaran').value || '_____________';
+
+        document.getElementById('outDesa').textContent = namaDesa;
+        document.getElementById('outKecamatan').textContent = kecamatan;
+        document.getElementById('outKabupaten').textContent = kabupaten;
+        document.getElementById('outTahunAnggaran').textContent = tahunAnggaran;
+        document.getElementById('outTahunAnggaran2').textContent = tahunAnggaran;
+
+        // Maksud Tujuan
+        document.getElementById('outMaksudTujuan').textContent = document.getElementById('maksudTujuan').value || '____________________________________________';
+
+        // Tim Monev
+        const timRows = document.querySelectorAll('.tim-row');
+        let timHTML = '';
+        timRows.forEach((row, index) => {
+            const nama = row.querySelector('.tim-nama').value || '_____________';
+            const jabatan = row.querySelector('.tim-jabatan').value || '_____________';
+            timHTML += `
+                <tr>
+                    <td class="w-8 align-top">${index + 1}.</td>
+                    <td class="w-48 align-top">${nama}</td>
+                    <td class="align-top">: ${jabatan}</td>
+                </tr>
+            `;
+        });
+        document.getElementById('outTimMonev').innerHTML = timHTML;
+
+        // Tabel Kegiatan
+        const kegiatanRows = document.querySelectorAll('.kegiatan-row');
+        let kegiatanHTML = '';
+        kegiatanRows.forEach((row, index) => {
+            const nama = row.querySelector('.kegiatan-nama').value || '-';
+            const fisik = row.querySelector('.kegiatan-fisik').value || '-';
+            const keuangan = row.querySelector('.kegiatan-keuangan').value || '-';
+            const masalah = row.querySelector('.kegiatan-masalah').value || '-';
+            const tindaklanjut = row.querySelector('.kegiatan-tindaklanjut').value || '-';
+            
+            kegiatanHTML += `
+                <tr>
+                    <td class="border border-black px-2 py-2 text-center">${index + 1}</td>
+                    <td class="border border-black px-2 py-2">${nama}</td>
+                    <td class="border border-black px-2 py-2 text-center">${fisik}</td>
+                    <td class="border border-black px-2 py-2">${keuangan}</td>
+                    <td class="border border-black px-2 py-2">${masalah}</td>
+                    <td class="border border-black px-2 py-2">${tindaklanjut}</td>
+                </tr>
+            `;
+        });
+        document.getElementById('outTabelKegiatan').innerHTML = kegiatanHTML;
+
+        // Kesimpulan & Rekomendasi
+        document.getElementById('outKesimpulan').textContent = document.getElementById('kesimpulan').value || '____________________________________________';
+        document.getElementById('outRekomendasi').textContent = document.getElementById('rekomendasi').value || '____________________________________________';
+
+        // Penandatangan
+        document.getElementById('outNamaKades').textContent = document.getElementById('namaKades').value || '_____________';
+        document.getElementById('outNamaBpd').textContent = document.getElementById('namaBpd').value || '_____________';
+        document.getElementById('outNamaCamat').textContent = document.getElementById('namaCamat').value || '_____________';
+        document.getElementById('outJabatanCamat').textContent = document.getElementById('jabatanCamat').value || 'Camat';
+
+        // Tampilkan hasil
+        document.getElementById('formContainer').classList.add('hidden');
+        document.getElementById('hasilContainer').classList.remove('hidden');
+        document.getElementById('hasilContainer').classList.add('fade-in');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function editForm() {
+        document.getElementById('formContainer').classList.remove('hidden');
+        document.getElementById('hasilContainer').classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cetakPDF() {
+        const element = document.getElementById('printArea');
+        const namaFile = `BA_Monev_APBDesa_${document.getElementById('namaDesa').value || 'Desa'}_${document.getElementById('tahunAnggaran').value || 'TA'}.pdf`;
+        
+        const opt = {
+            margin: [10, 10, 10, 10],
+            filename: namaFile,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save();
+    }
+
+    // Set default tanggal hari ini
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('tanggalMonev').value = today;
+        document.getElementById('tglTtd').value = today;
+        document.getElementById('tahunAnggaran').value = new Date().getFullYear();
+    });
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>
